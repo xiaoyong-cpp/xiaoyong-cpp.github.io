@@ -11,7 +11,7 @@ const PAD_BOTTOM = 18;
  *   第二层 标本解剖 —— 这里的 sheet。
  * 另外承载标本陈列室与并排对照。
  */
-export function createSpecimenView({ overlay, sheet, byId, onRestart }) {
+export function createSpecimenView({ overlay, sheet, byId, onRestart, onOpen, onClose }) {
   let mode = 'specimen';
   let current = null;
   let selection = [];
@@ -22,6 +22,7 @@ export function createSpecimenView({ overlay, sheet, byId, onRestart }) {
     requestAnimationFrame(() => {
       overlay.dataset.show = '1';
     });
+    onOpen?.();
   }
 
   function hide() {
@@ -31,8 +32,9 @@ export function createSpecimenView({ overlay, sheet, byId, onRestart }) {
     }, 420);
   }
 
-  function close() {
+  function close(silent = false) {
     hide();
+    if (!silent) onClose?.();
     mode = 'specimen';
     current = null;
     openedFrom = null;
@@ -226,7 +228,7 @@ export function createSpecimenView({ overlay, sheet, byId, onRestart }) {
             renderSpecimen(spec);
           }
         } else if (act === 'restart') {
-          close();
+          close(true);
           onRestart?.();
         } else if (act === 'select') {
           const id = Number(el.dataset.id);

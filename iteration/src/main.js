@@ -6,11 +6,14 @@ import { createTopBar } from './ui/topBar.js';
 import { createTreeView } from './ui/treeView.js';
 import { createSpecimenView } from './ui/specimenView.js';
 import { saveSpecimen } from './store/archive.js';
+import { createAudio } from './audio/audio.js';
 
 const tree = parseTechTree(TECH_TREE_MARKDOWN);
 const game = new Game(tree);
 
 const $ = (id) => document.getElementById(id);
+
+const audio = createAudio();
 
 const globe = createGlobe($('globe'));
 
@@ -37,8 +40,10 @@ const treeView = createTreeView({
   onPick: (id) => {
     const result = game.enqueue(id);
     if (result.ok) {
+      audio.play(result.queued ? 'queue' : 'pick');
       treeView.refresh(game, tree);
     } else if (result.reason === 'locked') {
+      audio.play('locked');
       params.flashLocked();
     }
   },
@@ -49,6 +54,8 @@ const specimenView = createSpecimenView({
   sheet: $('sheet'),
   byId: tree.byId,
   onRestart: () => newRun(),
+  onOpen: () => audio.play('open'),
+  onClose: () => audio.play('close'),
 });
 
 let uiVersion = -1;
@@ -56,6 +63,8 @@ let uiVersion = -1;
 // ── 定格 ──────────────────────────────────────────────────
 game.onFreeze = (spec) => {
   const record = saveSpecimen(spec);
+  audio.play('freeze');
+  audio.setMood('frozen');
   document.body.classList.add('frozen');
   top.setSpeed(0.05);
   renderFreezeCaption(record);
@@ -64,6 +73,7 @@ game.onFreeze = (spec) => {
 };
 
 game.onIteration = (node) => {
+  audio.play('iteration');
   globe.pulse();
   treeView.revealNode(node.id);
   top.setSpeed(0.58);
@@ -82,6 +92,8 @@ function renderFreezeCaption(spec) {
 
 // ── 新生 ──────────────────────────────────────────────────
 function newRun() {
+  audio.play('restart');
+  audio.setMood('run');
   document.body.classList.remove('frozen');
   $('freezeCaption').hidden = true;
   game.reset();
@@ -127,10 +139,30 @@ function frame(now) {
 }
 
 // ── 启动 ──────────────────────────────────────────────────
+const bootEl = $('boot');
+const bootAt = performance.now();
+const BOOT_MIN_MS = 1200;
+
+function dismissBoot() {
+  if (!bootEl) return;
+  const hold = Math.max(0, BOOT_MIN_MS - (performance.now() - bootAt));
+  setTimeout(() => {
+    bootEl.dataset.done = '1';
+    bootEl.addEventListener('transitionend', () => bootEl.remove(), { once: true });
+  }, hold);
+}
+
 params.setZone(game.zone);
 treeView.build(tree.nodes);
 treeView.refresh(game, tree);
 specimenView.refreshCountLabel($('archiveBtn'));
 top.setSpeed(0.12);
 
+// 浏览器要求先有手势才允许出声：首次点击或按键时铺开背景音乐
+['pointerdown', 'keydown'].forEach((type) => {
+  window.addEventListener(type, () => audio.unlock(), { once: true });
+});
+
 requestAnimationFrame(frame);
+// 资源就绪：先让首帧落屏，再收掉「加载中」
+requestAnimationFrame(() => requestAnimationFrame(dismissBoot));
