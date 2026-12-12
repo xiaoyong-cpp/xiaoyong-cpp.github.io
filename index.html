@@ -1,34 +1,133 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>Deathless</title>
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<canvas id="scene"></canvas>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iteration</title>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/hud.css" />
+    <link rel="stylesheet" href="styles/specimen.css" />
+    <style>
+      /* 启动层：样式与脚本到达之前先铺满画面 */
+      .boot {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: grid;
+        place-items: center;
+        background: #08090a;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 1s cubic-bezier(0.16, 0.84, 0.24, 1),
+          visibility 0s linear 1s;
+      }
 
-<div id="stage">
-  <div id="veil"></div>
-  <div id="day"></div>
-  <div id="line"></div>
-  <div id="choices"></div>
-  <div id="gauges">
-    <div class="gauge hp"><span class="bot"></span><span class="top"></span></div>
-    <div class="gauge food"><span class="bot"></span><span class="top"></span></div>
-    <div class="gauge sanity"><span class="bot"></span><span class="top"></span></div>
-    <div class="gauge bond"><span class="bot"></span><span class="top"></span></div>
-  </div>
-</div>
+      .boot[data-done="1"] {
+        opacity: 0;
+        visibility: hidden;
+      }
 
-<div id="rotate">
-  <div class="main">请横屏</div>
-  <div class="sub">把这一夜横过来看</div>
-</div>
+      .boot-inner {
+        text-align: center;
+        font-family: "Sarasa Mono SC", "Cascadia Mono", "JetBrains Mono",
+          Consolas, "Noto Sans SC", "Microsoft YaHei", monospace;
+        letter-spacing: 0.04em;
+        animation: boot-in 1.4s cubic-bezier(0.16, 0.84, 0.24, 1) both;
+      }
 
-<script src="scripts/background.js"></script>
-<script src="scripts/game.js"></script>
-</body>
+      .boot-title {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 400;
+        letter-spacing: 0.44em;
+        text-indent: 0.44em;
+        color: #e8e6de;
+      }
+
+      .boot-sub {
+        margin: 15px 0 0;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: #8d8f88;
+      }
+
+      @keyframes boot-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="boot" id="boot" role="status" aria-live="polite">
+      <div class="boot-inner">
+        <h1 class="boot-title">加载中</h1>
+        <p class="boot-sub">正在接收资源，这需要大概1分钟的时间……</p>
+      </div>
+    </div>
+
+    <canvas id="globe" aria-hidden="true"></canvas>
+
+    <main class="hud">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="tb-item tb-iteration" id="iterLabel">迭代 00</span>
+          <span class="tb-divider"></span>
+          <span class="tb-item tb-rank" id="rankLabel">纪元 —</span>
+        </div>
+
+        <div class="flow" id="flow">
+          <div class="flow-rail">
+            <div class="flow-marker" id="flowMarker"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="tb-item tb-years"><b id="yearValue">0</b><span class="tb-unit">恒星年</span></span>
+        </div>
+      </header>
+
+      <div class="corner-actions">
+        <button class="ghost-btn" id="archiveBtn" type="button">标本陈列室 · 0</button>
+        <button class="ghost-btn" id="restartBtn" type="button">新生</button>
+      </div>
+
+      <div class="freeze-caption" id="freezeCaption" hidden></div>
+
+      <section class="panel params" id="paramPanel">
+        <div class="panel-head">
+          <span class="panel-title">读数</span>
+          <span class="panel-meta" id="paramMeta">—</span>
+        </div>
+        <div class="param-list" id="paramList"></div>
+      </section>
+
+      <section class="panel tree" id="treePanel">
+        <div class="panel-head tree-head">
+          <span class="panel-title">科技树</span>
+          <span class="panel-meta" id="treeMeta">0 / 54</span>
+        </div>
+        <div class="tree-cols" id="treeCols">
+          <span>能量</span><span>社会</span><span>环境</span><span>汇合</span>
+        </div>
+        <div class="tree-scroll" id="treeScroll">
+          <div class="tree-canvas" id="treeCanvas">
+            <svg class="tree-links" id="treeLinks" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="tooltip" id="tooltip" hidden></div>
+    <div class="overlay" id="overlay" hidden>
+      <div class="sheet" id="sheet"></div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
 </html>
