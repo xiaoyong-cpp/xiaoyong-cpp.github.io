@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Iteration</title>
+    <link rel="stylesheet" href="styles/base.css" />
+    <link rel="stylesheet" href="styles/hud.css" />
+    <link rel="stylesheet" href="styles/specimen.css" />
+  </head>
+  <body>
+    <canvas id="globe" aria-hidden="true"></canvas>
+
+    <main class="hud">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="tb-item tb-iteration" id="iterLabel">迭代 00</span>
+          <span class="tb-divider"></span>
+          <span class="tb-item tb-rank" id="rankLabel">纪元 —</span>
+        </div>
+
+        <div class="flow" id="flow">
+          <div class="flow-rail">
+            <div class="flow-marker" id="flowMarker"></div>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <span class="tb-item tb-years"><b id="yearValue">0</b><span class="tb-unit">恒星年</span></span>
+        </div>
+      </header>
+
+      <div class="corner-actions">
+        <button class="ghost-btn" id="archiveBtn" type="button">标本陈列室 · 0</button>
+        <button class="ghost-btn" id="restartBtn" type="button">新生</button>
+      </div>
+
+      <div class="freeze-caption" id="freezeCaption" hidden></div>
+
+      <section class="panel params" id="paramPanel">
+        <div class="panel-head">
+          <span class="panel-title">读数</span>
+          <span class="panel-meta" id="paramMeta">—</span>
+        </div>
+        <div class="param-list" id="paramList"></div>
+      </section>
+
+      <section class="panel tree" id="treePanel">
+        <div class="panel-head tree-head">
+          <span class="panel-title">科技树</span>
+          <span class="panel-meta" id="treeMeta">0 / 54</span>
+        </div>
+        <div class="tree-cols" id="treeCols">
+          <span>能量</span><span>社会</span><span>环境</span><span>汇合</span>
+        </div>
+        <div class="tree-scroll" id="treeScroll">
+          <div class="tree-canvas" id="treeCanvas">
+            <svg class="tree-links" id="treeLinks" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="tooltip" id="tooltip" hidden></div>
+    <div class="overlay" id="overlay" hidden>
+      <div class="sheet" id="sheet"></div>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

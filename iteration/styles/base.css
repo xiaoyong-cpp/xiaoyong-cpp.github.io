@@ -1,0 +1,294 @@
+/* ── 基础：颜色、字体、背景、画布 ────────────────────────── */
+
+:root {
+  --bg: #08090a;
+  --ink: #e8e6de;
+  --ink-2: #b6b7b0;
+  --ink-3: #8d8f88;
+  --ink-4: #666962;
+  --hair: rgba(232, 230, 222, 0.09);
+  --hair-2: rgba(232, 230, 222, 0.18);
+  --hair-3: rgba(232, 230, 222, 0.3);
+  --zone: rgba(124, 146, 118, 0.16);
+  --zone-edge: rgba(124, 146, 118, 0.34);
+  --blue: #4a7f99;
+  --ease: cubic-bezier(0.16, 0.84, 0.24, 1);
+  --font: "Sarasa Mono SC", "Cascadia Mono", "JetBrains Mono", Consolas,
+    "Noto Sans SC", "Microsoft YaHei", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: geometricPrecision;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    58% 58% at 50% 50%,
+    rgba(74, 127, 153, 0.09) 0%,
+    rgba(8, 9, 10, 0) 68%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+#globe {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+.hud {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hud button,
+.hud .panel,
+.hud .freeze-caption {
+  pointer-events: auto;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  letter-spacing: inherit;
+}
+
+.num,
+.tb-years b,
+.param-value {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── 顶栏 ──────────────────────────────────────────────── */
+
+.topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  display: grid;
+  grid-template-columns: 1fr 220px 1fr;
+  align-items: center;
+  padding: 0 26px;
+  border-bottom: 1px solid var(--hair);
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 9, 10, 0.86) 0%,
+    rgba(8, 9, 10, 0.42) 62%,
+    rgba(8, 9, 10, 0) 100%
+  );
+  backdrop-filter: blur(3px);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.topbar-right {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tb-item {
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.tb-iteration {
+  color: var(--ink-2);
+}
+
+.tb-rank {
+  color: var(--ink-2);
+  letter-spacing: 0.3em;
+}
+
+.tb-divider {
+  width: 1px;
+  height: 9px;
+  background: var(--hair-2);
+}
+
+.tb-years b {
+  color: var(--ink-2);
+  font-weight: 400;
+  letter-spacing: 0.08em;
+}
+
+.tb-unit {
+  margin-left: 7px;
+  color: var(--ink-3);
+  letter-spacing: 0.18em;
+}
+
+/* 时间流速条：仅叙事，不参与数值 */
+.flow {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+}
+
+.flow-rail {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  background: var(--hair-2);
+  overflow: hidden;
+}
+
+.flow-marker {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 3px;
+  height: 5px;
+  background: var(--ink-2);
+  transform: translateX(0);
+  will-change: transform;
+}
+
+/* ── 角落动作 ──────────────────────────────────────────── */
+
+.corner-actions {
+  position: fixed;
+  top: 66px;
+  right: 26px;
+  display: flex;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.ghost-btn {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 2px 0;
+  transition: color 0.55s var(--ease);
+}
+
+.ghost-btn:hover {
+  color: var(--ink-2);
+}
+
+/* ── 悬停提示 ──────────────────────────────────────────── */
+
+.tooltip {
+  position: fixed;
+  z-index: 80;
+  max-width: 300px;
+  padding: 9px 12px;
+  background: rgba(11, 12, 13, 0.97);
+  border: 1px solid var(--hair-2);
+  color: var(--ink-2);
+  font-size: 10.5px;
+  line-height: 1.75;
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(3px);
+  transition: opacity 0.32s var(--ease), transform 0.32s var(--ease);
+}
+
+.tooltip[data-show="1"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.tooltip .tt-name {
+  color: var(--ink);
+  font-size: 11px;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.tooltip .tt-row {
+  color: var(--ink-3);
+}
+
+.tooltip .tt-row em {
+  color: var(--ink-2);
+  font-style: normal;
+}
+
+/* ── 定格角标 ──────────────────────────────────────────── */
+
+.freeze-caption {
+  position: fixed;
+  left: 26px;
+  top: 74px;
+  padding-left: 12px;
+  border-left: 1px solid var(--hair-2);
+  color: var(--ink-3);
+  font-size: 10.5px;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+  animation: caption-in 1.6s var(--ease) both;
+}
+
+.freeze-caption:hover {
+  color: var(--ink-2);
+}
+
+@keyframes caption-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+body.frozen .nd.open {
+  color: var(--ink-4);
+  border-color: var(--hair);
+  cursor: default;
+}
+
+body.frozen .nd.open:hover {
+  background: none;
+  color: var(--ink-4);
+  border-color: var(--hair);
+}
+
+body.frozen .tree-scroll {
+  scrollbar-color: transparent transparent;
+}
